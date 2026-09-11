@@ -52,7 +52,8 @@ namespace Geonorge.MinSide.Models
         /// <summary>
         /// PostHog is only loaded in production, meaning no environment name is set, and only when an api key
         /// is configured. Same gate as Google Tag Manager uses in _Layout. A missing EnvironmentName counts as
-        /// non-production, so a config without it does not start sending events.
+        /// non-production, so a config without it does not start sending events. This only controls whether the
+        /// loader is rendered at all; the loader itself waits for analytics consent from CookieYes.
         /// </summary>
         public bool IsEnabledFor(string environmentName) =>
             environmentName == "" && !string.IsNullOrWhiteSpace(ApiKey);

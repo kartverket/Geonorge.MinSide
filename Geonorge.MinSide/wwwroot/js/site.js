@@ -4,7 +4,8 @@
 // Write your JavaScript code.
 
 // Sender en hendelse til PostHog hvis PostHog er lastet. PostHog lastes bare i produksjon,
-// og bare når det er satt en ApiKey i appsettings, så window.posthog finnes ikke i dev og test.
+// bare når det er satt en ApiKey i appsettings, og bare når brukeren har samtykket til analyse
+// i CookieYes, så window.posthog finnes ikke i dev og test, eller uten samtykke.
 // Ingen personopplysninger skal sendes med, bare koder og antall.
 function trackEvent(eventName, properties) {
 	if (window.posthog && typeof window.posthog.capture === 'function') {

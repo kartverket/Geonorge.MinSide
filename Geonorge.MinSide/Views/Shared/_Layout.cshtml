@@ -42,8 +42,60 @@
                 <text>posthog.capture('$pageview');</text>
 }
             }
+
+            /* PostHog lastes først når brukeren har samtykket til analyse i CookieYes. Samtykket ligger i
+               cookien cookieyes-consent, som kommaseparerte nøkkel:verdi-par, f.eks.
+               "consentid:...,consent:yes,necessary:yes,analytics:yes". Uten samtykke lastes ikke scriptet
+               i det hele tatt, så PostHog setter heller ingen cookies. */
+            (function () {
+                var posthogScriptUrl = '@AppSettings.PostHog.ScriptUrl';
+                var posthogScriptRequested = false;
+
+                function hasAnalyticsConsent() {
+                    var cookie = document.cookie.match(/(?:^|;\s*)cookieyes-consent=([^;]*)/);
+                    if (!cookie) {
+                        return false;
+                    }
+                    return decodeURIComponent(cookie[1]).split(',').some(function (pair) {
+                        return pair.trim() === 'analytics:yes';
+                    });
+                }
+
+                function loadPostHog() {
+                    if (posthogScriptRequested) {
+                        return;
+                    }
+                    posthogScriptRequested = true;
+
+                    var script = document.createElement('script');
+                    script.async = true;
+                    script.src = posthogScriptUrl;
+                    script.onload = initPostHog;
+                    document.head.appendChild(script);
+                }
+
+                function applyConsent() {
+                    if (hasAnalyticsConsent()) {
+                        loadPostHog();
+                        if (window.posthog && typeof window.posthog.opt_in_capturing === 'function'
+                            && typeof window.posthog.has_opted_out_capturing === 'function'
+                            && window.posthog.has_opted_out_capturing()) {
+                            window.posthog.opt_in_capturing();
+                        }
+                    }
+                    /* Trekkes samtykket tilbake etter at PostHog er lastet, stoppes videre sending og
+                       lagrede data i nettleseren slettes. Er PostHog ikke lastet, er det ingenting å gjøre. */
+                    else if (window.posthog && typeof window.posthog.opt_out_capturing === 'function') {
+                        window.posthog.opt_out_capturing({ clear_persistence: true });
+                    }
+                }
+
+                applyConsent();
+                /* CookieYes sender denne hendelsen når brukeren lagrer eller endrer valgene sine,
+                   slik at samtykke virker uten at siden lastes på nytt. */
+                document.addEventListener('cookieyes_consent_update', applyConsent);
+            })();
         </script>
-        <script async src="@AppSettings.PostHog.ScriptUrl" onload="initPostHog()"></script>
     }
 
 </head>
