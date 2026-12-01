@@ -13,16 +13,8 @@
     "popper.js": "^1.16.1"
   },
   "devDependencies": {
-    "aspnet-webpack": "^3.0.0",
-    "babel-core": "^6.21.0",
-    "babel-loader": "^9.0.1",
-    "babel-plugin-transform-async-to-generator": "^6.22.0",
-    "babel-plugin-transform-runtime": "^6.15.0",
-    "babel-preset-env": "^1.7.0",
-    "babel-preset-stage-2": "^6.18.0",
-    "babel-register": "^6.18.0",
     "clean-webpack-plugin": "^4.0.0",
-    "copy-webpack-plugin": "^11.0.0",
+    "copy-webpack-plugin": "^14.0.0",
     "cross-env": "^7.0.3",
     "css-loader": "^6.7.1",
     "event-source-polyfill": "^1.0.31",
@@ -34,7 +26,7 @@
     "sass-loader": "^13.0.2",
     "style-loader": "^3.3.1",
     "url-loader": "^4.1.1",
-    "webpack": "^5.74.0",
+    "webpack": "^5.113.0",
     "webpack-cli": "^5.0.1",
     "webpack-hot-middleware": "^2.12.2"
   }
